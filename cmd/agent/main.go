@@ -1,0 +1,53 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/joho/godotenv"
+	"github.com/moawedmohamed/go-ai-agent/internal/tools"
+	"github.com/tmc/langchaingo/agents"
+	"github.com/tmc/langchaingo/chains"
+	"github.com/tmc/langchaingo/llms/openai"
+	ltools "github.com/tmc/langchaingo/tools"
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	if err := godotenv.Load(); err != nil {
+		log.Fatal("Error loading .env file")
+	}
+	apikey := os.Getenv("GROQ_API_KEY")
+	llm, err := openai.New(
+		openai.WithModel("openai/gpt-oss-20b"),
+		openai.WithBaseURL("https://api.groq.com/openai/v1"),
+		openai.WithToken(apikey),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	search := tools.SearXNGTool{
+		BaseURL: "http://localhost:8090/",
+		Client:  http.DefaultClient,
+	}
+	agentTools := []ltools.Tool{
+		ltools.Calculator{},
+		search,
+	}
+	ctx := context.Background()
+	agent := agents.NewOpenAIFunctionsAgent(llm, agentTools)
+	excuter := agents.NewExecutor(agent, agents.WithMaxIterations(8))
+	question := "what is the last version of go lang"
+	answer, err := chains.Run(ctx, excuter, question, chains.WithMaxTokens(512))
+	log.Println(answer)
+	return err
+}
