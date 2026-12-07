@@ -19,6 +19,10 @@
 /build/
 /dist/
 
+# Local build outputs
+/agent
+/go-ai-agent
+
 # Go workspace
 go.work
 go.work.sum

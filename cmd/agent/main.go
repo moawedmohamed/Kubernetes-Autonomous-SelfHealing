@@ -9,6 +9,8 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/moawedmohamed/go-ai-agent/internal/tools"
+	kube "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes"
+	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
 	"github.com/tmc/langchaingo/agents"
 	"github.com/tmc/langchaingo/chains"
 	"github.com/tmc/langchaingo/llms/openai"
@@ -42,6 +44,15 @@ func run() error {
 	agentTools := []ltools.Tool{
 		ltools.Calculator{},
 		search,
+	}
+	if kubeClient, err := kube.NewClient(); err != nil {
+		log.Printf("kubernetes tools disabled: %v", err)
+	} else {
+		agentTools = append(agentTools,
+			deployment.DeploymentInfoTool{Client: kubeClient},
+			deployment.DeploymentStatusTool{Client: kubeClient},
+			deployment.DeploymentEventsTool{Client: kubeClient},
+		)
 	}
 	ctx := context.Background()
 	agent := agents.NewOpenAIFunctionsAgent(llm, agentTools)
