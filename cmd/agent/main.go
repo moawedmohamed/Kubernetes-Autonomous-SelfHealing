@@ -11,6 +11,7 @@ import (
 	"github.com/moawedmohamed/go-ai-agent/internal/tools"
 	kube "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes"
 	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
+	pods "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/pods"
 	"github.com/tmc/langchaingo/agents"
 	"github.com/tmc/langchaingo/chains"
 	"github.com/tmc/langchaingo/llms/openai"
@@ -54,10 +55,10 @@ func run() error {
 	} else {
 		agentTools = append(agentTools,
 			kube.GetClusterInfo{Client: kubeClient},
-			kube.ListPods{Client: kubeClient},
-			kube.GetPodDetails{Client: kubeClient},
-			kube.GetPodEvents{Client: kubeClient},
-			kube.GetPodLogs{Client: kubeClient},
+			pods.ListPods{Client: kubeClient},
+			pods.GetPodDetails{Client: kubeClient},
+			pods.GetPodEvents{Client: kubeClient},
+			pods.GetPodLogs{Client: kubeClient},
 			deployment.DeploymentInfoTool{Client: kubeClient},
 			deployment.DeploymentStatusTool{Client: kubeClient},
 			deployment.DeploymentEventsTool{Client: kubeClient},
