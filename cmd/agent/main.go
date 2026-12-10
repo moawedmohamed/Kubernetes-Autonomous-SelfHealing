@@ -37,8 +37,12 @@ func run() error {
 	if err != nil {
 		log.Fatal(err)
 	}
+	searchBaseURL := os.Getenv("SEARXNG_BASE_URL")
+	if searchBaseURL == "" {
+		searchBaseURL = "http://localhost:8090/"
+	}
 	search := tools.SearXNGTool{
-		BaseURL: "http://localhost:8090/",
+		BaseURL: searchBaseURL,
 		Client:  http.DefaultClient,
 	}
 	agentTools := []ltools.Tool{
@@ -49,9 +53,15 @@ func run() error {
 		log.Printf("kubernetes tools disabled: %v", err)
 	} else {
 		agentTools = append(agentTools,
+			kube.GetClusterInfo{Client: kubeClient},
+			kube.ListPods{Client: kubeClient},
+			kube.GetPodDetails{Client: kubeClient},
+			kube.GetPodEvents{Client: kubeClient},
+			kube.GetPodLogs{Client: kubeClient},
 			deployment.DeploymentInfoTool{Client: kubeClient},
 			deployment.DeploymentStatusTool{Client: kubeClient},
 			deployment.DeploymentEventsTool{Client: kubeClient},
+			&deployment.DeploymentHistory{Client: kubeClient},
 		)
 	}
 	ctx := context.Background()
