@@ -7,15 +7,15 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
+	agentpkg "github.com/moawedmohamed/go-ai-agent/internal/agent"
 	"github.com/moawedmohamed/go-ai-agent/internal/tools"
 	kube "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes"
 	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
 	pods "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/pods"
-	"github.com/tmc/langchaingo/agents"
-	"github.com/tmc/langchaingo/chains"
 	"github.com/tmc/langchaingo/llms/openai"
 	ltools "github.com/tmc/langchaingo/tools"
 )
@@ -63,11 +63,22 @@ func run() error {
 		)
 	}
 	ctx := context.Background()
-	agent := agents.NewOpenAIFunctionsAgent(llm, agentTools)
-	excuter := agents.NewExecutor(agent, agents.WithMaxIterations(8))
 	question := flag.String("q", "what is the last version of go lang", "question for the agent")
 	flag.Parse()
-	answer, err := chains.Run(ctx, excuter, *question, chains.WithMaxTokens(512))
+	maxTokens := 2048
+	if v := os.Getenv("LLM_MAX_TOKENS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			maxTokens = n
+		}
+	}
+	runner := &agentpkg.Runner{
+		LLM:           llm,
+		Tools:         agentTools,
+		MaxIterations: 8,
+		MaxTokens:     maxTokens,
+		MaxObsChars:   6000,
+	}
+	answer, err := runner.Run(ctx, *question)
 	log.Println(answer)
 	return err
 }

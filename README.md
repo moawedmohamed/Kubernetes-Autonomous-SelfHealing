@@ -18,13 +18,16 @@ main (cmd/agent)
        ├─ calculator
        ├─ web_search (SearXNG)
        └─ Kubernetes tools (skipped if no kubeconfig / not in-cluster)
-  └─ agents.NewOpenAIFunctionsAgent
-  └─ agents.NewExecutor(max 8 iterations)
-  └─ chains.Run(question)
+  └─ internal/agent.Runner            # custom tool-calling loop (max 8 iterations)
+  └─ prints the final answer
 ```
 
-The LLM decides which tool to call, the executor runs it (up to 8 times),
-and the final answer is printed to stdout.
+The LLM decides which tool to call; the runner executes it and feeds the
+observation back (up to 8 iterations), then prints the final answer to stdout.
+
+> Note: the runner is custom (not langchaingo's OpenAI functions agent)
+> because that agent re-serializes tool-call arguments incorrectly, which
+> stricter servers like Ollama reject with `invalid tool call arguments`.
 
 ## Tools
 
@@ -63,6 +66,7 @@ automatically.
 | `OLLAMA_BASE_URL` | yes (or Groq) | — | Ollama URL; `/v1` is appended automatically if missing |
 | `OLLAMA_MODEL` | no | `llama3.1` | Model name exactly as shown by `ollama list` |
 | `GROQ_API_KEY` | fallback | — | Used only when `OLLAMA_BASE_URL` is empty |
+| `LLM_MAX_TOKENS` | no | `2048` | Max tokens per LLM response (reasoning models need more) |
 | `SEARXNG_BASE_URL` | no | `http://localhost:8090/` | SearXNG endpoint |
 | `KUBECONFIG` | no | `~/.kube/config` | Kubeconfig path (local runs) |
 
@@ -103,6 +107,7 @@ The `-q` flag defaults to a built-in sample question if omitted.
 
 ```
 cmd/agent/main.go                     entrypoint, LLM + tool wiring
+internal/agent/runner.go              custom tool-calling loop
 internal/tools/searxng.go             web_search tool
 internal/tools/kubernetes/client.go   kube client (in-cluster or kubeconfig)
 internal/tools/kubernetes/cluster_info.go
