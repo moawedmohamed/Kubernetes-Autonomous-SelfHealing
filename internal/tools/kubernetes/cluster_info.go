@@ -22,6 +22,9 @@ func (t GetClusterInfo) Description() string {
 }
 
 func (t GetClusterInfo) Call(ctx context.Context, input string) (string, error) {
+	if t.Client == nil {
+		return "", fmt.Errorf("kubernetes client is not initialized")
+	}
 	version, err := t.Client.Discovery().ServerVersion()
 	if err != nil {
 		return "", fmt.Errorf("failed to get cluster version: %v", err)

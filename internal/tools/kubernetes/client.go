@@ -1,22 +1,21 @@
 package kubernetes
 
 import (
-	"os"
-	"path/filepath"
-
 	clientset "k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 )
 
 func NewClient() (clientset.Interface, error) {
-	home, err := os.UserHomeDir()
+	config, err := rest.InClusterConfig()
 	if err != nil {
-		return nil, err
-	}
-	kubeconfig := filepath.Join(home, ".kube", "config")
-	config, err := clientcmd.BuildConfigFromFlags("", kubeconfig)
-	if err != nil {
-		return nil, err
+		loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
+		config, err = clientcmd.
+			NewNonInteractiveDeferredLoadingClientConfig(loadingRules, &clientcmd.ConfigOverrides{}).
+			ClientConfig()
+		if err != nil {
+			return nil, err
+		}
 	}
 	client, err := clientset.NewForConfig(config)
 	if err != nil {

@@ -1,4 +1,4 @@
-package kubernetes
+package pods
 
 import (
 	"context"
@@ -21,6 +21,9 @@ func (t ListPods) Description() string {
 }
 
 func (t ListPods) Call(ctx context.Context, input string) (string, error) {
+	if t.Client == nil {
+		return "", fmt.Errorf("kubernetes client is not initialized")
+	}
 	version, err := t.Client.Discovery().ServerVersion()
 	if err != nil {
 		return "", fmt.Errorf("failed to get cluster version: %v", err)

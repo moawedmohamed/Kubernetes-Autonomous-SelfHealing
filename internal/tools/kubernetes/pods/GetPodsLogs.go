@@ -1,4 +1,4 @@
-package kubernetes
+package pods
 
 import (
 	"context"
@@ -63,11 +63,10 @@ func (t GetPodLogs) Call(ctx context.Context, input string) (string, error) {
 	if params.ContainerName == "" {
 		return "", fmt.Errorf("container name is required")
 	}
-	tailLimit := int64(1024 * 1024) // 1MB limit for logs
 	options := &corev1.PodLogOptions{
 		Container:  params.ContainerName,
 		Previous:   params.Previous,
-		TailLines:  &tailLimit,
+		TailLines:  &params.TailLines,
 		Timestamps: true,
 	}
 	req := t.Client.CoreV1().Pods(params.Namespace).GetLogs(params.PodName, options)

@@ -1,4 +1,4 @@
-package kubernetes
+package pods
 
 import (
 	"context"
@@ -35,6 +35,9 @@ type GetPodEventsInput struct {
 }
 
 func (t GetPodEvents) Call(ctx context.Context, input string) (string, error) {
+	if t.Client == nil {
+		return "", fmt.Errorf("kubernetes client is not initialized")
+	}
 	var params GetPodEventsInput
 	err := json.Unmarshal([]byte(input), &params)
 	if err != nil {

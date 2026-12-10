@@ -11,6 +11,7 @@ import (
 	"github.com/moawedmohamed/go-ai-agent/internal/tools"
 	kube "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes"
 	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
+	pods "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/pods"
 	"github.com/tmc/langchaingo/agents"
 	"github.com/tmc/langchaingo/chains"
 	"github.com/tmc/langchaingo/llms/openai"
@@ -37,8 +38,12 @@ func run() error {
 	if err != nil {
 		log.Fatal(err)
 	}
+	searchBaseURL := os.Getenv("SEARXNG_BASE_URL")
+	if searchBaseURL == "" {
+		searchBaseURL = "http://localhost:8090/"
+	}
 	search := tools.SearXNGTool{
-		BaseURL: "http://localhost:8090/",
+		BaseURL: searchBaseURL,
 		Client:  http.DefaultClient,
 	}
 	agentTools := []ltools.Tool{
@@ -49,9 +54,15 @@ func run() error {
 		log.Printf("kubernetes tools disabled: %v", err)
 	} else {
 		agentTools = append(agentTools,
+			kube.GetClusterInfo{Client: kubeClient},
+			pods.ListPods{Client: kubeClient},
+			pods.GetPodDetails{Client: kubeClient},
+			pods.GetPodEvents{Client: kubeClient},
+			pods.GetPodLogs{Client: kubeClient},
 			deployment.DeploymentInfoTool{Client: kubeClient},
 			deployment.DeploymentStatusTool{Client: kubeClient},
 			deployment.DeploymentEventsTool{Client: kubeClient},
+			deployment.DeploymentHistory{Client: kubeClient},
 		)
 	}
 	ctx := context.Background()
