@@ -40,11 +40,11 @@ type DeploymentHistoryInput struct {
 	DeploymentName string `json:"deploymentName"`
 }
 
-func (d *DeploymentHistory) Name() string {
+func (d DeploymentHistory) Name() string {
 	return "get_deployment_history"
 }
 
-func (d *DeploymentHistory) Description() string {
+func (d DeploymentHistory) Description() string {
 	return `Retrieves the rollout history of a Kubernetes Deployment.
 
 			Use this tool when the user asks about previous deployments, rollout
@@ -60,7 +60,7 @@ func (d *DeploymentHistory) Description() string {
 			This is a read-only operation. It does not modify or roll back the Deployment.`
 }
 
-func (d *DeploymentHistory) Call(ctx context.Context, input string) (string, error) {
+func (d DeploymentHistory) Call(ctx context.Context, input string) (string, error) {
 	if d.Client == nil {
 		return "", fmt.Errorf("kubernetes client is not initialized")
 	}
