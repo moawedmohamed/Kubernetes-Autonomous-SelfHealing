@@ -52,6 +52,7 @@ func run() error {
 	} else {
 		agentTools = append(agentTools,
 			kube.GetClusterInfo{Client: kubeClient},
+			kube.GetEvents{Client: kubeClient},
 			pods.ListPods{Client: kubeClient},
 			pods.GetPodDetails{Client: kubeClient},
 			pods.GetPodEvents{Client: kubeClient},
