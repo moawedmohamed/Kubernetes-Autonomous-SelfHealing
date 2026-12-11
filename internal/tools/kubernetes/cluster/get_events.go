@@ -1,4 +1,4 @@
-package kubernetes
+package cluster
 
 import (
 	"context"
@@ -89,7 +89,7 @@ func (t GetEvents) Call(ctx context.Context, input string) (string, error) {
 		count := e.Count
 		if e.Series != nil && e.Series.Count > 0 {
 			// If the event is part of a series, use the series count instead of the individual event count
-			count = e.Series.Count
+			e.Count = e.Series.Count
 		}
 		result = append(result, Event{
 			Name:            e.Name,
