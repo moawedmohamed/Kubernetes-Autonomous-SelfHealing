@@ -13,9 +13,10 @@ import (
 	"github.com/joho/godotenv"
 	agentpkg "github.com/moawedmohamed/go-ai-agent/internal/agent"
 	"github.com/moawedmohamed/go-ai-agent/internal/tools"
-	kube "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes"
+	cluster "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/cluster"
 	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
 	pods "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/pods"
+	services "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/services"
 	"github.com/tmc/langchaingo/llms/openai"
 	ltools "github.com/tmc/langchaingo/tools"
 )
@@ -47,15 +48,20 @@ func run() error {
 		ltools.Calculator{},
 		search,
 	}
-	if kubeClient, err := kube.NewClient(); err != nil {
+	if clients, err := cluster.NewClients(); err != nil {
 		log.Printf("kubernetes tools disabled: %v", err)
 	} else {
+		kubeClient := clients.Kubernetes
 		agentTools = append(agentTools,
-			kube.GetClusterInfo{Client: kubeClient},
+			cluster.GetClusterInfo{Client: kubeClient},
+			cluster.GetEvents{Client: kubeClient},
+			cluster.GetNodeDetails{Client: kubeClient},
 			pods.ListPods{Client: kubeClient},
 			pods.GetPodDetails{Client: kubeClient},
 			pods.GetPodEvents{Client: kubeClient},
 			pods.GetPodLogs{Client: kubeClient},
+			pods.GetMetrics{MetricsClient: clients.Metrics},
+			services.GetService{Client: kubeClient},
 			deployment.DeploymentInfoTool{Client: kubeClient},
 			deployment.DeploymentStatusTool{Client: kubeClient},
 			deployment.DeploymentEventsTool{Client: kubeClient},
