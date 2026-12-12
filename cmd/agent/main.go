@@ -65,6 +65,7 @@ func run() error {
 			deployment.DeploymentInfoTool{Client: kubeClient},
 			deployment.DeploymentStatusTool{Client: kubeClient},
 			deployment.DeploymentEventsTool{Client: kubeClient},
+			deployment.GetReplicaSets{Client: kubeClient},
 			deployment.DeploymentHistory{Client: kubeClient},
 		)
 	}
