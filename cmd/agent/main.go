@@ -56,6 +56,7 @@ func run() error {
 			cluster.GetClusterInfo{Client: kubeClient},
 			cluster.GetEvents{Client: kubeClient},
 			cluster.GetNodeDetails{Client: kubeClient},
+			cluster.GetNodeMetrics{MetricsClient: clients.Metrics},
 			pods.ListPods{Client: kubeClient},
 			pods.GetPodDetails{Client: kubeClient},
 			pods.GetPodEvents{Client: kubeClient},
