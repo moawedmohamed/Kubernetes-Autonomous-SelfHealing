@@ -17,6 +17,7 @@ import (
 	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
 	pods "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/pods"
 	services "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/services"
+	storage "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/storage"
 	"github.com/tmc/langchaingo/llms/openai"
 	ltools "github.com/tmc/langchaingo/tools"
 )
@@ -62,6 +63,12 @@ func run() error {
 			pods.GetPodLogs{Client: kubeClient},
 			pods.GetMetrics{MetricsClient: clients.Metrics},
 			services.GetService{Client: kubeClient},
+			storage.ListPVCs{Client: kubeClient},
+			storage.PvcClient{Client: kubeClient},
+			storage.GetPVCConditionsClient{Client: kubeClient},
+			storage.GetPVCConsumersClient{Client: kubeClient},
+			storage.GetPVCEventsClient{Client: kubeClient},
+			storage.GetPVCUsage{Client: kubeClient},
 			deployment.DeploymentInfoTool{Client: kubeClient},
 			deployment.DeploymentStatusTool{Client: kubeClient},
 			deployment.DeploymentEventsTool{Client: kubeClient},
