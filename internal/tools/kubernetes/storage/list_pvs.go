@@ -25,7 +25,7 @@ type ListPVsResponse struct {
 	Items []PVItem `json:"items"`
 }
 type PVClient struct {
-	Clinet clientset.Interface
+	Client clientset.Interface
 }
 
 type ListPVsInput struct {
@@ -62,7 +62,7 @@ Use get_pv_details to inspect a specific PersistentVolume in more detail.`
 }
 
 func (t PVClient) Call(ctx context.Context, input string) (string, error) {
-	if t.Clinet == nil {
+	if t.Client == nil {
 		return "", fmt.Errorf("kubernetes client is not initialized")
 	}
 	var params ListPVsInput
@@ -78,7 +78,7 @@ func (t PVClient) Call(ctx context.Context, input string) (string, error) {
 			params.Status,
 		)
 	}
-	pvList, err := t.Clinet.CoreV1().PersistentVolumes().List(ctx, metav1.ListOptions{})
+	pvList, err := t.Client.CoreV1().PersistentVolumes().List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return "", fmt.Errorf("failed to list PersistentVolumes: %w", err)
 	}

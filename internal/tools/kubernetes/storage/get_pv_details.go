@@ -11,7 +11,7 @@ import (
 	clientset "k8s.io/client-go/kubernetes"
 )
 
-type PVDetailsClinet struct {
+type PVDetailsClient struct {
 	Client clientset.Interface
 }
 type PVDetails struct {
@@ -30,11 +30,11 @@ type PVDetailsInput struct {
 	Name string `json:"name"`
 }
 
-func (t PVDetailsClinet) Name() string {
+func (t PVDetailsClient) Name() string {
 	return "get_pv_details"
 }
 
-func (t PVDetailsClinet) Description() string {
+func (t PVDetailsClient) Description() string {
 	return `Retrieves detailed information about a specific PersistentVolume (PV).
 
 Use this tool to investigate a PV's configuration and lifecycle state,
@@ -52,7 +52,7 @@ PersistentVolumes are cluster-scoped resources.
 The PV name is required; namespace is not needed.`
 }
 
-func (t PVDetailsClinet) Call(ctx context.Context, input string) (string, error) {
+func (t PVDetailsClient) Call(ctx context.Context, input string) (string, error) {
 	if t.Client == nil {
 		return "", fmt.Errorf("kubernetes client is not initialized")
 	}
