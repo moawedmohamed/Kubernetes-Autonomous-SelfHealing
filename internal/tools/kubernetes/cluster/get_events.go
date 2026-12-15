@@ -85,7 +85,7 @@ func (t GetEvents) Call(ctx context.Context, input string) (string, error) {
 	}
 	result := make([]Event, 0, len(events.Items))
 	for _, e := range events.Items {
-		firstSeen, lastSeen, firstSource, lastSource := getEventTimestamps(e)
+		firstSeen, lastSeen, firstSource, lastSource := GetEventTimestamps(e)
 		count := e.Count
 		if e.Series != nil && e.Series.Count > 0 {
 			// If the event is part of a series, use the series count instead of the individual event count
@@ -115,7 +115,7 @@ func (t GetEvents) Call(ctx context.Context, input string) (string, error) {
 	return string(resultJSON), nil
 }
 
-func getEventTimestamps(e corev1.Event) (string, string, string, string) {
+func GetEventTimestamps(e corev1.Event) (string, string, string, string) {
 	first := e.FirstTimestamp.Time
 	last := e.LastTimestamp.Time
 	firstSource := ""
