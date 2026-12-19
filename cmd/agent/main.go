@@ -15,6 +15,7 @@ import (
 	"github.com/moawedmohamed/go-ai-agent/internal/tools"
 	cluster "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/cluster"
 	deployment "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/deployment"
+	ingress "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/ingress"
 	pods "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/pods"
 	services "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/services"
 	storage "github.com/moawedmohamed/go-ai-agent/internal/tools/kubernetes/storage"
@@ -63,6 +64,7 @@ func run() error {
 			pods.GetPodLogs{Client: kubeClient},
 			pods.GetMetrics{MetricsClient: clients.Metrics},
 			services.GetService{Client: kubeClient},
+			ingress.IngressClient{Client: kubeClient},
 			storage.ListPVCs{Client: kubeClient},
 			storage.PvcClient{Client: kubeClient},
 			storage.GetPVCConditionsClient{Client: kubeClient},
