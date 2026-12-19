@@ -13,25 +13,30 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done.
 - [x] Graceful degradation when SearXNG or Kubernetes is unavailable
 - [x] Basic `-q` question flag
 - [ ] Interactive REPL / long-running mode
-- [ ] README and configuration docs
-- [ ] `.env.example`
+- [x] README and configuration docs
+- [x] `.env.example`
 
 ## Phase 1 — Tests and CI
 
-- [ ] Unit tests with `k8s.io/client-go/kubernetes/fake` (no real cluster needed)
+- [~] Unit tests with `k8s.io/client-go/kubernetes/fake` (ingress tool covered; PR pending)
 - [ ] Tests for input parsing and error paths in every tool
 - [ ] GitHub Actions: `go build`, `go vet`, `go test`
 - [ ] `golangci-lint`
 
 ## Phase 2 — Richer investigation
 
-- [ ] Node tools: `list_nodes`, `get_node_info` (capacity/allocatable/taints/conditions), `get_node_events`, `get_pods_on_node`
-- [ ] Workload tools: services, ingresses, statefulsets, daemonsets, jobs, PVCs
-- [ ] Namespace-scoped event listing
-- [ ] `metrics-server` reads (CPU/memory usage) for pods and nodes
+- [x] Node details: capacity/allocatable, taints, conditions (`get_node_details`)
+- [x] Node metrics via metrics-server (`get_node_metrics`)
+- [ ] Node events (`get_node_events`) and pods on a node (`get_pods_on_node`)
+- [x] Service investigation (`get_service`)
+- [x] Storage tools: PVCs, PVs, and StorageClasses
+- [~] Ingress investigation (`get_ingress`) — implemented, PR pending
+- [ ] StatefulSets, DaemonSets, and Jobs
+- [x] Namespace-scoped event listing with optional resource filters (`get_events`)
+- [x] `metrics-server` reads (CPU/memory usage) for pods and nodes
 - [ ] Richer `list_pods` (status, restarts, node, age)
 - [ ] Diagnosis layer: correlate events + logs + rollout history into a root-cause summary
-- [ ] Structured, size-bounded tool output to protect the LLM context
+- [~] Structured, size-bounded tool output (currently character truncation in the runner)
 
 ## Phase 3 — Run in the cluster
 
