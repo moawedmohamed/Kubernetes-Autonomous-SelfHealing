@@ -1,6 +1,8 @@
 package cluster
 
 import (
+	"fmt"
+
 	clientset "k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
@@ -22,6 +24,15 @@ func NewClients() (*Clients, error) {
 		if err != nil {
 			return nil, err
 		}
+	}
+	return NewClientsFromConfig(config)
+}
+
+// NewClientsFromConfig builds Kubernetes and metrics clients from an existing
+// REST config. It does not contact the cluster.
+func NewClientsFromConfig(config *rest.Config) (*Clients, error) {
+	if config == nil {
+		return nil, fmt.Errorf("rest config is nil")
 	}
 	kubeClient, err := clientset.NewForConfig(config)
 	if err != nil {
