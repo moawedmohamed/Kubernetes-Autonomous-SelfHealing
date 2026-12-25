@@ -46,7 +46,6 @@ func (r *Runner) Run(ctx context.Context, question string) (string, error) {
 						"description": "input argument for the tool",
 					},
 				},
-				"required": []string{"__arg1"},
 			},
 		})
 	}
