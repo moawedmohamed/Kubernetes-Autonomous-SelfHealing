@@ -19,7 +19,7 @@ func (t GetPodDetails) Name() string {
 }
 
 func (t GetPodDetails) Description() string {
-	return "Get details of a specific pod in the Kubernetes cluster. Input should be in the format 'namespace/pod_name'."
+	return `Get details of a specific pod in the Kubernetes cluster. Input JSON: {"namespace":"default","podName":"demo-nginx"}`
 }
 
 type GetPodDetailsInput struct {
