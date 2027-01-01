@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -9,6 +11,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/joho/godotenv"
 	agentpkg "github.com/moawedmohamed/go-ai-agent/internal/agent"
@@ -24,19 +27,101 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil {
+	serve := flag.Bool("serve", false, "run the agent as a server")
+	question := flag.String("q", "what is the last version of go lang", "question for the agent")
+	flag.Parse()
+	if *serve {
+		runner, err := newRunner()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		log.Println("Starting agent server...")
+		if err := runServer(runner); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	if err := run(*question); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func runServer(runner *agentpkg.Runner) error {
+	server := &http.Server{
+		Addr:              ":8081",
+		Handler:           newHandler(runner),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("HTTP server listening on :8081")
+
+	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return fmt.Errorf("HTTP server error: %w", err)
+	}
+	return nil
+}
+
+func newHandler(runner *agentpkg.Runner) http.Handler {
+	type request struct {
+		Question string `json:"question"`
+	}
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ok"))
+	})
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		if runner == nil {
+			http.Error(w, "runner not initialized", http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ready"))
+	})
+	mux.HandleFunc("POST /investigate", func(w http.ResponseWriter, r *http.Request) {
+		if runner == nil {
+			http.Error(w, "runner not initialized", http.StatusServiceUnavailable)
+			return
+		}
+		req := &request{}
+		err := json.NewDecoder(r.Body).Decode(req)
+		if err != nil {
+			http.Error(w, fmt.Sprintf("failed to decode request: %v", err), http.StatusBadRequest)
+			return
+		}
+		req.Question = strings.TrimSpace(req.Question)
+		if req.Question == "" {
+			http.Error(w, "question cannot be empty", http.StatusBadRequest)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
+		defer cancel()
+		answer, err := runner.Run(ctx, req.Question)
+		if err != nil {
+			http.Error(w, fmt.Sprintf("failed to run agent: %v", err), http.StatusInternalServerError)
+			return
+		}
+		response := map[string]string{"answer": answer}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(response)
+	})
+
+	return mux
+}
+
+func newRunner() (*agentpkg.Runner, error) {
 	if err := godotenv.Load(); err != nil {
-		log.Fatal("Error loading .env file")
+		if !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("error loading .env file: %w", err)
+		}
 	}
 	llm, err := newLLM()
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("failed to initialize LLM: %w", err)
 	}
 	searchBaseURL := os.Getenv("SEARXNG_BASE_URL")
 	if searchBaseURL == "" {
@@ -54,7 +139,8 @@ func run() error {
 		log.Printf("kubernetes tools disabled: %v", err)
 	} else {
 		kubeClient := clients.Kubernetes
-		agentTools = append(agentTools,
+		agentTools = append(
+			agentTools,
 			cluster.GetClusterInfo{Client: kubeClient},
 			cluster.GetEvents{Client: kubeClient},
 			cluster.GetNodeDetails{Client: kubeClient},
@@ -83,9 +169,6 @@ func run() error {
 			deployment.DeploymentHistory{Client: kubeClient},
 		)
 	}
-	ctx := context.Background()
-	question := flag.String("q", "what is the last version of go lang", "question for the agent")
-	flag.Parse()
 	maxTokens := 2048
 	if v := os.Getenv("LLM_MAX_TOKENS"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
@@ -99,7 +182,17 @@ func run() error {
 		MaxTokens:     maxTokens,
 		MaxObsChars:   6000,
 	}
-	answer, err := runner.Run(ctx, *question)
+	return runner, nil
+}
+
+func run(question string) error {
+	runner, err := newRunner()
+	if err != nil {
+		return fmt.Errorf("failed to create runner: %w", err)
+	}
+	ctx := context.Background()
+
+	answer, err := runner.Run(ctx, question)
 	log.Println(answer)
 	return err
 }
